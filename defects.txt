@@ -1,0 +1,35 @@
+Defects found while running README tutorial examples
+
+1) Missing initialization call
+Description: The library requires calling init_database() before any other operation. The README examples do not call init_database(), so every operation raises a RuntimeError.
+Example error message seen when running the quick-start script:
+RuntimeError: Database not initialized. Call init_database() first.
+
+Trace excerpt (stdout captured):
+create_user alice ERROR: RuntimeError Database not initialized. Call init_database() first.
+create_user bob ERROR: RuntimeError Database not initialized. Call init_database() first.
+authenticate_user ERROR: RuntimeError Database not initialized. Call init_database() first.
+update_user_roles bob ERROR: RuntimeError Database not initialized. Call init_database() first.
+get_user alice ERROR: RuntimeError Database not initialized. Call init_database() first.
+delete_user bob ERROR: RuntimeError Database not initialized. Call init_database() first.
+get_user bob ERROR: RuntimeError Database not initialized. Call init_database() first.
+bulk create ERROR: RuntimeError Database not initialized. Call init_database() first.
+list_all_users ERROR: RuntimeError Database not initialized. Call init_database() first.
+
+2) update_user_roles API mismatch
+Description: The README shows calls like update_user_roles("bob", "editor") or update_user_roles("charlie", "moderator", "editor") but the implementation signature is update_user_roles(username: str, roles: List[str]). Passing separate role arguments raises a TypeError or silently treats a single string incorrectly.
+
+Example errors seen:
+TypeError: update_user_roles() takes 2 positional arguments but 3 were given
+
+Also: Passing a single string (e.g., "editor") to update_user_roles will pass a string where a list is expected. The function checks for isinstance(roles, list) and will raise TypeError("Roles must be a list") if not a list.
+
+Suggested fixes:
+- Update README to call init_database() at the start of examples.
+- Show update_user_roles calls that pass a list (e.g., ["editor"]) or adjust the library to accept varargs and coerce them to a list.
+
+Test run summary:
+I executed the provided examples (captured in test_run_readme_examples.py) and ran the pytest suite (test_files/test_user_management.py) using the project's .venv.
+
+Pytest results:
+4 passed in 0.03s

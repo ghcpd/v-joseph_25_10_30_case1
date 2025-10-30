@@ -1,0 +1,4 @@
+# Requirements gathered from the project's virtual environment (trimmed to common runtime packages)
+aiohttp==3.13.0
+requests==2.32.5
+pytest==8.4.2
