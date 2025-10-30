@@ -1,0 +1,71 @@
+﻿Defects found while verifying README tutorial examples
+
+Summary of defects:
+1. Missing database initialization
+   - Symptom: RuntimeError: Database not initialized. Call init_database() first.
+   - Cause: README usage examples do not call `init_database()` before using API functions.
+   - File/trace: test_files/test_readme_examples_unmodified.py and test_files/test_readme_examples_unmodified_advanced.py
+
+2. Password length requirements not met in README examples
+   - Symptom: ValueError: Password must be at least 8 characters
+   - Cause: README uses short passwords like "pass456" (7 chars), "pass789" (7), "pass000" (6).
+   - File/trace: test_files/test_readme_examples_with_init.py
+
+3. update_user_roles usage inconsistent with API
+   - Symptom: TypeError when passing wrong types or missing list (function requires List[str])
+   - Cause: README uses `update_user_roles("bob", "editor")` and `update_user_roles("charlie", "moderator", "editor")`, which don't match the function signature.
+
+4. Missing imports in examples
+   - Symptom: NameError / Missing function usage in examples without imports
+   - Cause: README code uses `delete_user` and `list_all_users` but does not import them in the example header.
+
+5. get_user() may return None for missing/deleted users
+   - Symptom: TypeError/AttributeError when accessing fields of None
+   - Cause: README prints `bob_info['username']` without checking None after deletion.
+
+Detailed stack traces (raw outputs):
+
+--- Trace: RuntimeError (missing init_database) ---
+  File "test_files/test_readme_examples_unmodified.py", line 7, in <module>
+    create_user("alice", "password123", ["admin", "user"])
+  File "user_management.py", line 26, in create_user
+    raise RuntimeError("Database not initialized. Call init_database() first.")
+RuntimeError: Database not initialized. Call init_database() first.
+
+  File "test_files/test_readme_examples_unmodified_advanced.py", line 13, in <module>
+    create_user(username, password, roles)
+  File "user_management.py", line 26, in create_user
+    raise RuntimeError("Database not initialized. Call init_database() first.")
+RuntimeError: Database not initialized. Call init_database() first.
+
+--- Trace: ValueError (short password) ---
+  File "test_files/test_readme_examples_with_init.py", line 12, in <module>
+    create_user("bob", "pass456")
+  File "user_management.py", line 32, in create_user
+    raise ValueError("Password must be at least 8 characters")
+ValueError: Password must be at least 8 characters
+
+--- End of traces ---
+
+Notes and recommendations:
+- Update README to call `init_database()` before performing operations.
+- Use passwords with at least 8 characters in examples.
+- Pass roles as a list to `update_user_roles` and import all functions used in examples.
+- Handle None return from `get_user()` after deletion.
+
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File "D:\mins_project\model_test\Documentation & 
+knowledge\test2\S390\test_files\test_readme_examples_with_init.py", line 12, 
+in <module>
+    create_user("bob", "pass456")
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "D:\mins_project\model_test\Documentation & 
+knowledge\test2\S390\user_management.py", line 32, in create_user
+    raise ValueError("Password must be at least 8 characters")
+ValueError: Password must be at least 8 characters
+Alice authenticated successfully
+User: alice, Roles: ['admin', 'user']
+Bob not found (deleted)
+Total users: 3
+Corrected examples ran successfully.
