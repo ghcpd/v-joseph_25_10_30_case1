@@ -1,0 +1,56 @@
+List of actually observed defects:
+
+1. **Missing required initialization call**
+   - Both Quick Start and Advanced Usage in the Tutorial omit calling `init_database()`
+   - Running the code raises RuntimeError: "Database not initialized. Call init_database() first."
+
+2. **Function calls do not exist**
+   - The Tutorial uses `delete_user("bob")` and `list_all_users()`
+   - But the README sample code does not import these: it only imports `create_user, get_user, authenticate_user, update_user_roles`
+   - At runtime you get NameError: name 'delete_user' is not defined
+
+3. **Incorrect parameter type**
+   - `update_user_roles("bob", "editor")` passes the string "editor"
+   - The function signature requires `roles: List[str]`, so it should be `["editor"]`
+   - At runtime you get TypeError: "Roles must be a list"
+
+4. **Password length requirement violated**
+   - In the Tutorial `create_user("bob", "pass456")` uses a password with only 7 characters
+   - The library requires at least 8 characters
+   - Raises ValueError: "Password must be at least 8 characters"
+
+5. **Missing error handling when retrieving a deleted user**
+   - In the Advanced Usage example, after deleting bob it does not show how to handle retrieving a deleted user
+   - Beginners won’t know how to handle the case where `get_user()` returns None
+
+6. **Repeated initialization not documented**
+   - If the user calls `init_database()` multiple times, it raises RuntimeError: "Database already initialized"
+   - The Tutorial doesn’t mention this limitation
+
+7. **Type mismatch scenarios not illustrated**
+   - In examples `user_info['roles']` may be an empty list, but no handling pattern is shown
+   - Quick Start accesses `user_info['username']` but `get_user()` may return None, leading to a TypeError
+
+A correct sample code snippet should be:
+```python
+from user_management import (
+    init_database, create_user, get_user, 
+    authenticate_user, update_user_roles,
+    delete_user, list_all_users
+)
+
+# Must initialize first
+init_database()
+
+# Create users with valid passwords (8+ chars)
+create_user("alice", "password123", ["admin", "user"])
+create_user("bob", "pass4567")
+
+# Update roles - must pass a list
+update_user_roles("bob", ["editor"])  # Not "editor"
+
+# Safe user info retrieval
+user_info = get_user("alice")
+if user_info:
+    print(f"User: {user_info['username']}, Roles: {user_info['roles']}")
+```
