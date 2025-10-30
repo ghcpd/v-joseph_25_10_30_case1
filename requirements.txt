@@ -1,0 +1,5 @@
+# requirements.txt - generated from the project's .venv
+# No non-standard packages were detected in the current .venv (only pip was present).
+# The library uses only Python standard library modules.
+# If you prefer to run tests with pytest, you can add it here, e.g.:
+# pytest>=7.0
