@@ -1,0 +1,122 @@
+--- Quick Start - section start ---
+(no exception)
+
+--- create_user('alice', 'password123', ['admin','user']) ---
+Traceback (most recent call last):
+  File "d:\mins_project\model_test\Documentation & knowledge\test2\oswe_prime\test_files\run_readme_examples.py", line 49, in run_quick_start_as_documented
+    um.create_user("alice", "password123", ["admin", "user"])  # expected to succeed in README
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "d:\mins_project\model_test\Documentation & knowledge\test2\oswe_prime\user_management.py", line 26, in create_user
+    raise RuntimeError("Database not initialized. Call init_database() first.")
+RuntimeError: Database not initialized. Call init_database() first.
+
+--- create_user('bob', 'pass456') ---
+Traceback (most recent call last):
+  File "d:\mins_project\model_test\Documentation & knowledge\test2\oswe_prime\test_files\run_readme_examples.py", line 56, in run_quick_start_as_documented
+    um.create_user("bob", "pass456")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "d:\mins_project\model_test\Documentation & knowledge\test2\oswe_prime\user_management.py", line 26, in create_user
+    raise RuntimeError("Database not initialized. Call init_database() first.")
+RuntimeError: Database not initialized. Call init_database() first.
+
+--- authenticate_user('alice','password123') ---
+Traceback (most recent call last):
+  File "d:\mins_project\model_test\Documentation & knowledge\test2\oswe_prime\test_files\run_readme_examples.py", line 63, in run_quick_start_as_documented
+    if um.authenticate_user("alice", "password123"):
+       ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "d:\mins_project\model_test\Documentation & knowledge\test2\oswe_prime\user_management.py", line 63, in authenticate_user
+    raise RuntimeError("Database not initialized. Call init_database() first.")
+RuntimeError: Database not initialized. Call init_database() first.
+
+--- update_user_roles('bob', 'editor') ---
+Traceback (most recent call last):
+  File "d:\mins_project\model_test\Documentation & knowledge\test2\oswe_prime\test_files\run_readme_examples.py", line 73, in run_quick_start_as_documented
+    um.update_user_roles("bob", "editor")
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "d:\mins_project\model_test\Documentation & knowledge\test2\oswe_prime\user_management.py", line 79, in update_user_roles
+    raise RuntimeError("Database not initialized. Call init_database() first.")
+RuntimeError: Database not initialized. Call init_database() first.
+
+--- get_user('alice') and print ---
+Traceback (most recent call last):
+  File "d:\mins_project\model_test\Documentation & knowledge\test2\oswe_prime\test_files\run_readme_examples.py", line 80, in run_quick_start_as_documented
+    user_info = um.get_user("alice")
+  File "d:\mins_project\model_test\Documentation & knowledge\test2\oswe_prime\user_management.py", line 50, in get_user
+    raise RuntimeError("Database not initialized. Call init_database() first.")
+RuntimeError: Database not initialized. Call init_database() first.
+
+--- delete_user('bob') ---
+Traceback (most recent call last):
+  File "d:\mins_project\model_test\Documentation & knowledge\test2\oswe_prime\test_files\run_readme_examples.py", line 87, in run_quick_start_as_documented
+    um.delete_user("bob")
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "d:\mins_project\model_test\Documentation & knowledge\test2\oswe_prime\user_management.py", line 100, in delete_user
+    raise RuntimeError("Database not initialized. Call init_database() first.")
+RuntimeError: Database not initialized. Call init_database() first.
+
+--- get_user('bob') and access username ---
+Traceback (most recent call last):
+  File "d:\mins_project\model_test\Documentation & knowledge\test2\oswe_prime\test_files\run_readme_examples.py", line 94, in run_quick_start_as_documented
+    bob_info = um.get_user("bob")
+  File "d:\mins_project\model_test\Documentation & knowledge\test2\oswe_prime\user_management.py", line 50, in get_user
+    raise RuntimeError("Database not initialized. Call init_database() first.")
+RuntimeError: Database not initialized. Call init_database() first.
+
+--- init_database() ---
+(no exception)
+
+--- create_user('alice', 'password123', ['admin','user']) - with init ---
+(no exception)
+
+--- create_user('bob', 'password456') - with init ---
+(no exception)
+
+--- update_user_roles('bob', 'editor') - with init and existing user ---
+Traceback (most recent call last):
+  File "d:\mins_project\model_test\Documentation & knowledge\test2\oswe_prime\test_files\run_readme_examples.py", line 127, in run_quick_start_with_init_and_valid_inputs
+    um.update_user_roles("bob", "editor")
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "d:\mins_project\model_test\Documentation & knowledge\test2\oswe_prime\user_management.py", line 85, in update_user_roles
+    raise TypeError("Roles must be a list")
+TypeError: Roles must be a list
+
+--- init_database() - advanced ---
+(no exception)
+
+--- create_user('charlie', 'pass789', ['user']) ---
+Traceback (most recent call last):
+  File "d:\mins_project\model_test\Documentation & knowledge\test2\oswe_prime\test_files\run_advanced_as_documented
+    um.create_user(username, password, roles)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "d:\mins_project\model_test\Documentation & knowledge\test2\oswe_prime\user_management.py", line 32, in create_user
+    raise ValueError("Password must be at least 8 characters")
+ValueError: Password must be at least 8 characters
+
+--- create_user('diana', 'pass000', ['admin']) ---
+Traceback (most recent call last):
+  File "d:\mins_project\model_test\Documentation & knowledge\test2\oswe_prime\test_files\run_advanced_as_documented
+    um.create_user(username, password, roles)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "d:\mins_project\model_test\Documentation & knowledge\test2\oswe_prime\user_management.py", line 32, in create_user
+    raise ValueError("Password must be at least 8 characters")
+ValueError: Password must be at least 8 characters
+
+--- list_all_users() ---
+(no exception)
+
+--- update_user_roles('charlie', 'moderator', 'editor') ---
+Traceback (most recent call last):
+  File "d:\mins_project\model_test\Documentation & knowledge\test2\oswe_prime\test_files\run_advanced_as_documented
+    um.update_user_roles("charlie", "moderator", "editor")
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: update_user_roles() takes 2 positional arguments but 3 were given
+
+# Summary of discovered defects (generated by automated verification):
+# 1) Missing initialization: README examples do not call `init_database()` but the library raises RuntimeError("Database not initialized. Call init_database() first.") when operations are attempted.
+# 2) Password policy mismatch: Several example passwords in README.md (e.g. 'pass456', 'pass789', 'pass000') are shorter than the implemented minimum (8 characters) and raise ValueError("Password must be at least 8 characters").
+# 3) Roles parameter type mismatch: README passes a single string or multiple positional strings to `update_user_roles`, but implementation requires a `List[str]` and raises TypeError("Roles must be a list") or a positional-arguments TypeError.
+# 4) Deleted-user access: README prints a deleted user's fields directly; `get_user` returns None for non-existing users, so accessing `bob_info['username']` will raise a TypeError or similar.
+# 5) Documentation vs implementation mismatch: The create_user docstring mentions "username must be alphanumeric" but the implementation does not enforce this constraint (informational mismatch).
+#
+# Full tracebacks follow below:
+
