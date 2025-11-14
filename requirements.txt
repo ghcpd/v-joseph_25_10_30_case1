@@ -1,0 +1,6 @@
+# Requirements for user_management module
+# This library requires only Python standard library components
+# No external dependencies are needed
+
+# Note: Only pip is installed in the base environment
+# This project uses only Python built-in modules: typing, dict, list, etc.

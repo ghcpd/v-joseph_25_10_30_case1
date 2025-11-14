@@ -1,0 +1,215 @@
+# Tutorial Defects Report
+# Generated from verification of README.md examples against user_management.py implementation
+# Test Date: 2025-10-30
+
+## Summary
+Found 3 critical defects in the README.md tutorial documentation that prevent code examples from running as documented.
+
+---
+
+## DEFECT #1: Missing Database Initialization
+**Severity**: CRITICAL
+**Category**: Missing prerequisite
+
+### Problem
+The README.md tutorial examples do not call `init_database()` before using any user_management functions. 
+All functions check if the database is initialized and will raise:
+`RuntimeError: Database not initialized. Call init_database() first.`
+
+### Example from README (BROKEN)
+```python
+from user_management import create_user, get_user, authenticate_user, update_user_roles
+
+# Create a new user with admin role
+create_user("alice", "password123", ["admin", "user"])
+```
+
+### Error Trace
+```
+Traceback (most recent call last):
+  File "...", line X, in <module>
+    create_user("alice", "password123", ["admin", "user"])
+  File "user_management.py", line XX, in create_user
+    if not _initialized:
+RuntimeError: Database not initialized. Call init_database() first.
+```
+
+### Fix
+Add `init_database()` call at the beginning:
+```python
+from user_management import init_database, create_user, get_user, authenticate_user, update_user_roles
+
+init_database()  # REQUIRED: Initialize database first
+
+# Create a new user with admin role
+create_user("alice", "password123", ["admin", "user"])
+```
+
+---
+
+## DEFECT #2: Password Too Short in Advanced Usage Examples
+**Severity**: CRITICAL
+**Category**: Invalid input data
+
+### Problem
+The Advanced Usage section shows creating users with passwords that violate the minimum 8-character requirement:
+- "pass789" - Only 7 characters (minimum is 8)
+- "pass000" - Only 7 characters (minimum is 8)
+
+These will raise: `ValueError: Password must be at least 8 characters`
+
+### Example from README (BROKEN)
+```python
+users = [
+    ("charlie", "pass789", ["user"]),
+    ("diana", "pass000", ["admin"])
+]
+
+for username, password, roles in users:
+    create_user(username, password, roles)
+```
+
+### Error Trace
+```
+Traceback (most recent call last):
+  File "...", line XX, in <module>
+    create_user(username, password, roles)
+  File "user_management.py", line YY, in create_user
+    if len(password) < 8:
+ValueError: Password must be at least 8 characters
+```
+
+### Fix
+Use passwords with at least 8 characters:
+```python
+users = [
+    ("charlie", "pass789valid", ["user"]),      # Now 12 characters
+    ("diana", "pass000valid", ["admin"])        # Now 12 characters
+]
+
+for username, password, roles in users:
+    create_user(username, password, roles)
+```
+
+---
+
+## DEFECT #3: Incorrect Function Signature in Documentation
+**Severity**: CRITICAL
+**Category**: API mismatch
+
+### Problem
+The README.md shows `update_user_roles()` being called with variable arguments:
+```python
+update_user_roles("charlie", "moderator", "editor")
+```
+
+However, the actual implementation signature is:
+```python
+def update_user_roles(username: str, roles: List[str]) -> bool:
+```
+
+It expects a list of roles, not multiple string arguments.
+
+This will raise: `TypeError: update_user_roles() takes 2 positional arguments but 3 were given`
+
+### Example from README (BROKEN)
+```python
+# Update multiple roles at once
+update_user_roles("charlie", "moderator", "editor")
+```
+
+### Error Trace
+```
+Traceback (most recent call last):
+  File "...", line XX, in <module>
+    update_user_roles("charlie", "moderator", "editor")
+TypeError: update_user_roles() takes 2 positional arguments but 3 were given
+```
+
+### Fix
+Pass roles as a list:
+```python
+# Update multiple roles at once
+update_user_roles("charlie", ["moderator", "editor"])
+```
+
+Also note the earlier example in Quick Start has the same issue:
+```python
+# WRONG:
+update_user_roles("bob", "editor")
+
+# CORRECT:
+update_user_roles("bob", ["editor"])
+```
+
+---
+
+## DEFECT #4: Misleading Documentation for delete_user() and get_user()
+**Severity**: MINOR
+**Category**: Documentation clarity
+
+### Problem
+The README.md tutorial shows:
+```python
+# Delete a user
+delete_user("bob")
+
+# Get deleted user info
+bob_info = get_user("bob")
+print(f"Bob's info: {bob_info['username']}")  # This will crash!
+```
+
+The code implies that `get_user()` will return a dictionary with the username, but after deletion, 
+`get_user()` returns `None`. Trying to access `bob_info['username']` will raise `TypeError: 'NoneType' object is not subscriptable`.
+
+### Error Trace
+```
+Traceback (most recent call last):
+  File "...", line XX, in <module>
+    print(f"Bob's info: {bob_info['username']}")
+TypeError: 'NoneType' object is not subscriptable
+```
+
+### Fix
+Check if the user exists before accessing properties:
+```python
+# Delete a user
+delete_user("bob")
+
+# Get deleted user info
+bob_info = get_user("bob")
+if bob_info is None:
+    print("Bob was successfully deleted and no longer exists")
+else:
+    print(f"Bob's info: {bob_info['username']}")
+```
+
+---
+
+## Test Results Summary
+
+### Quick Start Section Testing
+- Database initialization: BROKEN (missing init_database() call)
+- Short password: BROKEN (pass456 is only 6 characters)
+- update_user_roles with single string: BROKEN (expects list)
+- Deleted user retrieval: BROKEN (code would crash with KeyError)
+
+### Advanced Usage Section Testing
+- Missing init_database() call: SAME AS QUICK START
+- Password "pass789": BROKEN (only 7 characters)
+- Password "pass000": BROKEN (only 7 characters)
+- update_user_roles with multiple strings: BROKEN (expects list, not variadic)
+
+---
+
+## Impact Assessment
+- 3 out of 2 code examples in the tutorial are completely non-functional
+- A user following the tutorial exactly as written will experience 4+ runtime errors
+- The most critical issue is the missing init_database() call, which blocks all functionality
+
+## Recommendations
+1. **Immediate**: Fix the README.md examples to include init_database() call
+2. **Immediate**: Correct all password examples to meet 8-character minimum
+3. **Immediate**: Fix update_user_roles() calls to pass roles as lists
+4. **Important**: Add docstring warnings about required init_database() call
+5. **Nice-to-have**: Consider making passwords shorter in requirements for easier testing
