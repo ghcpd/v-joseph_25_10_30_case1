@@ -1,0 +1,51 @@
+Defects found while verifying README examples vs implementation:
+
+1) README missing pre-initialization of database
+   - File: README.md
+   - Example code did not call init_database() before calling create_user().
+   - Observed error when running example: RuntimeError: Database not initialized. Call init_database() first.
+   - Trace:
+Traceback (most recent call last):
+  File "test_files/run_readme_examples.py", line 11, in <module>
+    create_user("alice", "password123", ["admin", "user"])  # missing init_database
+  File "user_management.py", line 27, in create_user
+    raise RuntimeError("Database not initialized. Call init_database() first.")
+RuntimeError: Database not initialized. Call init_database() first.
+
+2) README uses a password shorter than the minimum length
+   - File: README.md
+   - Example: create_user("bob", "pass456")
+   - Expected to succeed per README; actual implementation requires 8+ characters.
+   - Observed error: ValueError: Password must be at least 8 characters
+   - Trace:
+Traceback (most recent call last):
+  File "test_files/run_readme_examples.py", line 20, in <module>
+    create_user("bob", "pass456")  # too short per implementation
+  File "user_management.py", line 37, in create_user
+    raise ValueError("Password must be at least 8 characters")
+ValueError: Password must be at least 8 characters
+
+3) README prints a deleted user's username (will raise on None)
+   - File: README.md
+   - Example prints bob_info['username'] after delete_user("bob") — but get_user returns None for a deleted user.
+   - Observed error: TypeError: 'NoneType' object is not subscriptable
+   - Trace:
+Traceback (most recent call last):
+  File "test_files/run_readme_examples.py", line 30, in <module>
+    print(bob_info['username'])
+TypeError: 'NoneType' object is not subscriptable
+
+4) user_management.py contained triple-backtick code fences
+   - File: user_management.py
+   - This prevents Python from importing the module because of invalid syntax. Replaced with valid code.
+
+5) Update_user_roles parameter mismatch
+   - File: README.md vs user_management.py
+   - README uses update_user_roles("bob", "editor") and update_user_roles("charlie", "moderator", "editor") while function originally required a single List[str].
+   - Fix applied: update_user_roles now accepts varargs or a single list.
+
+6) Username alphanumeric constraint not enforced
+   - File: user_management.py
+   - Docstring said username must be alphanumeric but function did not enforce it. Added validation in create_user to reject non-alphanumeric usernames.
+
+Summary: README examples required minor corrections to call init_database(), use passwords that meet length requirements, and update print statements to safely handle None on get_user after deletion. user_management.py needed syntax and API fixes to match README and be robust to varargs roles.

@@ -1,4 +1,5 @@
 from typing import List, Optional, Dict, Any
+import re
 
 users_db = {}
 _initialized = False
@@ -27,6 +28,10 @@ def create_user(username: str, password: str, roles: Optional[List[str]] = None)
     
     if not username or not password:
         raise ValueError("Username and password required")
+
+    # Enforce alphanumeric usernames
+    if not re.match(r"^[A-Za-z0-9]+$", username):
+        raise ValueError("Username must be alphanumeric")
     
     if len(password) < 8:
         raise ValueError("Password must be at least 8 characters")
@@ -65,15 +70,12 @@ def authenticate_user(username: str, password: str) -> bool:
     user = users_db.get(username)
     return user is not None and user['password'] == password
 
-def update_user_roles(username: str, roles: List[str]) -> bool:
-    """Update user roles.
+def update_user_roles(username: str, *roles) -> bool:
+    """Update user roles. Accepts either a single list or multiple role arguments.
     
-    Args:
-        username: The username
-        roles: List of new roles
-    
-    Returns:
-        bool: True if updated successfully
+    Examples:
+        update_user_roles('bob', ['admin'])
+        update_user_roles('bob', 'admin', 'editor')
     """
     if not _initialized:
         raise RuntimeError("Database not initialized. Call init_database() first.")
@@ -81,10 +83,16 @@ def update_user_roles(username: str, roles: List[str]) -> bool:
     if username not in users_db:
         return False
     
-    if not isinstance(roles, list):
-        raise TypeError("Roles must be a list")
+    # If a single argument is provided and it's a list, use it
+    if len(roles) == 1 and isinstance(roles[0], list):
+        roles_list = roles[0]
+    else:
+        roles_list = list(roles)
     
-    users_db[username]['roles'] = roles
+    if not isinstance(roles_list, list):
+        raise TypeError("Roles must be a list or sequence of strings")
+    
+    users_db[username]['roles'] = roles_list
     return True
 
 def delete_user(username: str) -> bool:
